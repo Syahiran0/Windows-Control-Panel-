@@ -1,6 +1,6 @@
-<img src="assets/logo.png" width="96" alt="PC Control Panel logo: three glowing sliders on black">
+<img src="assets/logo.png" width="96" alt="Kommand logo: three glowing sliders on black">
 
-# PC Control Panel
+# Kommand
 
 Turn an old iPhone into a control panel for a Windows PC. The PC runs a small app; the phone opens the panel in Safari and can keep it on the Home Screen. It works over a USB cable, Bluetooth or Wi-Fi.
 
@@ -57,7 +57,7 @@ Turn an old iPhone into a control panel for a Windows PC. The PC runs a small ap
 
 ## Connect a phone
 
-1. Start **PC Control Panel** on the PC. If Windows Firewall asks, choose Allow.
+1. Start **Kommand** on the PC. If Windows Firewall asks, choose Allow.
 2. Open **Phones** and scan the QR code with the iPhone camera and open it in Safari.
 3. Click **Allow** on the PC.
 4. In Safari, tap Share, then **Add to Home Screen**.
@@ -66,7 +66,7 @@ USB cable and Bluetooth use the iPhone's Personal Hotspot, which needs a SIM wit
 
 ## Build
 
-**On Windows:** run `build.bat`. It uses the compiler included with Windows, so there is nothing to install. The app is written to `out\PC Control Panel.exe`.
+**On Windows:** run `build.bat`. It uses the compiler included with Windows, so there is nothing to install. The app is written to `out\Kommand.exe`.
 
 To make the installer as well, install [NSIS](https://nsis.sourceforge.io) and compile `installer\installer.nsi`.
 
@@ -99,4 +99,4 @@ To make the installer as well, install [NSIS](https://nsis.sourceforge.io) and c
 
 **Limit:** the page itself loads over plain HTTP, so someone who can alter traffic on the network could replace it. The encryption is also a custom design that has not been independently reviewed. Use it on networks you trust, and don't expose the port to the internet.
 
-Settings are kept in `%APPDATA%\PC Control Panel\settings.json`.
+Settings are kept in `%APPDATA%\Kommand\settings.json`.

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PC Panel"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png"><title>PC Panel</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kommand"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png"><title>Kommand</title>
 <style>
 :root{--card:#17181b;--up:#26282d;--ink:#f3f4f6;--soft:#969aa3;--line:#2a2c31;--ok:#5fe0a2;--hot:#ff7d86;--g:linear-gradient(0deg,#5476ff 0%,#ff7092 42%,#ffbe5c 78%,#d6fae8 100%);--gx:linear-gradient(90deg,#5476ff 0%,#ff7092 42%,#ffbe5c 78%,#d6fae8 100%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:#000}
@@ -78,7 +78,7 @@ header{grid-column:3;grid-row:1;padding:8px 16px 2px 14px}#pc{font-size:18px}#ed
 <section id="system"><div class="cols2" id="duo"><div class="col"><div class="h">Volume<output id="vv2"></output></div><div class="fader tall" id="vol2" aria-label="Volume"></div><span data-i="sound" style="margin:12px auto 0;color:var(--soft)"></span></div>
 <div class="col" id="brow"><div class="h">Brightness<output id="bv"></output></div><div class="fader tall" id="bright" aria-label="Screen brightness"></div><span data-i="sun" style="margin:12px auto 0;color:var(--soft)"></span></div></div>
 <div class="meters" id="meters"></div>
-<div class="pw"><button class="key" data-s="lock" data-i="lock">Lock</button><button class="key" data-s="sleep" data-i="moon">Sleep</button><button class="key" data-s="restart" data-i="restart">Restart</button><button class="key stop" data-s="shutdown" data-i="power">Shut down</button><button class="key wide" data-s="cancel">Cancel shutdown or restart</button><p id="ver">PC Control Panel <span id="vn"></span></p></div></section>
+<div class="pw"><button class="key" data-s="lock" data-i="lock">Lock</button><button class="key" data-s="sleep" data-i="moon">Sleep</button><button class="key" data-s="restart" data-i="restart">Restart</button><button class="key stop" data-s="shutdown" data-i="power">Shut down</button><button class="key wide" data-s="cancel">Cancel shutdown or restart</button><p id="ver">Kommand <span id="vn"></span></p></div></section>
 </main>
 <div id="media" class="on"><button class="key" data-k="prev" data-i="prev" aria-label="Previous track"></button><button class="key" data-k="playpause" data-i="play" aria-label="Play or pause"></button><button class="key" data-k="next" data-i="next" aria-label="Next track"></button><button class="key" id="mute" style="grid-row:1/3;grid-column:4" aria-label="Mute"></button>
 <div class="fader bar" id="vol" aria-label="Volume"><output id="vv"></output></div></div>
@@ -137,7 +137,7 @@ function send(ch,o,done,quiet,again){var x=new XMLHttpRequest(),fin=false;functi
   if(!r)return end({lost:true});if(r.stale&&!again){skew=r.now-Date.now();fin=true;return send(ch,o,done,quiet,true)}end(r)};
  x.onerror=x.ontimeout=function(){end({lost:true})};x.send(s.body)}
 function api(op,data,done,quiet){if(!link)return;var o={op:op};for(var k in data)o[k]=data[k];send(link,o,function(r){
- if(r.refused){online(false);gate('phone','Scan the code again','This phone is no longer allowed. On your PC, open PC Control Panel and scan the code under Phones.');r=null}
+ if(r.refused){online(false);gate('phone','Scan the code again','This phone is no longer allowed. On your PC, open Kommand and scan the code under Phones.');r=null}
  else if(r.lost){online(false);if(!quiet)toast("Can't reach your PC. Is it on and connected?");r=null}
  else if(r.paused){online(true);gate('pause','Paused on the PC','Choose Resume control in the PC app to carry on.');r=null}
  else{online(true);$('gate').className='';if(r.error){if(!quiet)toast(r.error);r=null}}
@@ -147,7 +147,7 @@ function api(op,data,done,quiet){if(!link)return;var o={op:op};for(var k in data
 function start(){var h=location.hash.slice(1),p;
  if(h.slice(0,2)==='n='){pair(h.slice(2));return}
  if(h.slice(0,2)==='d='){try{localStorage.setItem('panel',h)}catch(e){}}else{try{h=localStorage.getItem('panel')||''}catch(e){h=''}if(h)try{history.replaceState(null,'','/#'+h)}catch(e){}}
- p=h.slice(2).split('.');if(h.slice(0,2)!=='d='||p.length!==2){gate('phone','Connect to your PC','On your PC, open PC Control Panel. Then scan the code under Phones with this phone\u2019s camera.');return}
+ p=h.slice(2).split('.');if(h.slice(0,2)!=='d='||p.length!==2){gate('phone','Connect to your PC','On your PC, open Kommand. Then scan the code under Phones with this phone\u2019s camera.');return}
  try{link=channel(p[0],un64(p[1]))}catch(e){gate('phone','Scan the code again','This link is not complete.');return}load()}
 function pair(sec){var ch,c=new Uint8Array(9),ua=navigator.userAgent;crypto.getRandomValues(c);c=b64(c);try{ch=channel('pair',un64(sec))}catch(e){gate('phone','Scan the code again','This link is not complete.');return}
  var name=/iPhone/.test(ua)?'iPhone':/iPad|Macintosh/.test(ua)?'iPad':/Android/.test(ua)?'Android phone':'Phone';gate('desktop','Click Allow on your PC','A window on your PC is asking whether to let this phone in.');

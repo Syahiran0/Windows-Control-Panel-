@@ -24,9 +24,9 @@ namespace PanelApp
 
         public MainForm(bool hidden)
         {
-            startHidden = hidden; Text = "PC Control Panel"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Black; ForeColor = Look.Ink; Font = Look.F(10.5f); DoubleBuffered = true;
+            MoveAutoStart(); startHidden = hidden; Text = "Kommand"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Black; ForeColor = Look.Ink; Font = Look.F(10.5f); DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(S(1080), S(664)); Icon = new Icon(Look.Resource("app.ico"));
-            var logo = new Icon(Look.Resource("app.ico"), 64, 64).ToBitmap(); Controls.Add(new PictureBox { Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(S(24), S(24), S(44), S(44)), AccessibleName = "PC Control Panel" });
+            var logo = new Icon(Look.Resource("app.ico"), 64, 64).ToBitmap(); Controls.Add(new PictureBox { Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(S(24), S(24), S(44), S(44)), AccessibleName = "Kommand" });
             string[] names = { "Panel", "Phones", "Settings" }, glyphs = { "grid", "phone", "settings" };
             for (int i = 0; i < 3; i++)
             {
@@ -38,7 +38,7 @@ namespace PanelApp
             pause.Rest = Look.Card; pause.At(876, 24, 180, 46); pause.Click += (a, b) => Pause(!Store.Paused); Controls.Add(pause);
             BuildPanel(); BuildPhones(); BuildSettings(); nav[0].Checked = true;
 
-            tray.Icon = new Icon(Icon, SystemInformation.SmallIconSize); tray.Text = "PC Control Panel"; tray.DoubleClick += (a, b) => Open();
+            tray.Icon = new Icon(Icon, SystemInformation.SmallIconSize); tray.Text = "Kommand"; tray.DoubleClick += (a, b) => Open();
             var menu = new ContextMenuStrip(); menu.Items.Add("Open", null, (a, b) => Open()); var pi = menu.Items.Add("Pause control", null, (a, b) => Pause(!Store.Paused));
             menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Quit", null, (a, b) => Quit());
             menu.Opening += (a, b) => pi.Text = Store.Paused ? "Resume control" : "Pause control"; tray.ContextMenuStrip = menu; tray.Visible = true;
@@ -130,14 +130,19 @@ namespace PanelApp
             for (int i = 0; i < 3; i++) { items[i].Bounds = new Rectangle(S(28), S(16 + i * 82), S(896), S(78)); c.Controls.Add(items[i]); }
             Say(c, "App list", Look.Bold(11), Look.Ink, 28, 280, 300, 25); Say(c, "Refresh it after installing an app, so you can add it as a button.", Look.F(9.5f), Look.Soft, 28, 306, 600, 24);
             var r = new Key("Refresh", "restart").At(792, 282, 132, 48); r.Click += (a, b) => Pc.RefreshApps(); c.Controls.Add(r);
-            Say(pages[2], "PC Control Panel " + Application.ProductVersion, Look.F(9.5f), Look.Soft, 40, 384, 400, 24);
+            Say(pages[2], "Kommand " + Application.ProductVersion, Look.F(9.5f), Look.Soft, 40, 384, 400, 24);
+        }
+
+        static void MoveAutoStart()
+        {
+            try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null && k.GetValue("PC Control Panel") != null) { k.DeleteValue("PC Control Panel", false); AutoStart = true; } } catch { }
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         static bool AutoStart
         {
-            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("PC Control Panel") != null; } catch { return false; } }
-            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (value) k.SetValue("PC Control Panel", "\"" + Application.ExecutablePath + "\" --hidden"); else k.DeleteValue("PC Control Panel", false); } catch { } }
+            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Kommand") != null; } catch { return false; } }
+            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (value) k.SetValue("Kommand", "\"" + Application.ExecutablePath + "\" --hidden"); else k.DeleteValue("Kommand", false); } catch { } }
         }
 
         static List<Net> Networks()

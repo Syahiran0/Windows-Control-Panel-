@@ -11,7 +11,7 @@ namespace PanelApp
         protected static int S(int v) { return Look.S(v); }
         protected Dialog(int w, int h)
         {
-            Text = "PC Control Panel"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Black; ForeColor = Look.Ink; Font = Look.F(10.5f); Icon = new Icon(Look.Resource("app.ico"));
+            Text = "Kommand"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Black; ForeColor = Look.Ink; Font = Look.F(10.5f); Icon = new Icon(Look.Resource("app.ico"));
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; ShowInTaskbar = false; ClientSize = new Size(S(w), S(h));
         }
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Look.DarkTitle(this); }

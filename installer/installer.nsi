@@ -1,14 +1,15 @@
 Unicode true
 !include MUI2.nsh
-!define APP "PC Control Panel"
-!define VER "3.3"
+!define APP "Kommand"
+!define VER "4.0"
+!define OLD "PC Control Panel"
 !define UN "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 Name "${APP}"
-OutFile "../out/PC Control Panel Setup ${VER}.exe"
+OutFile "../out/Kommand Setup ${VER}.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 SetCompressor /SOLID lzma
-VIProductVersion 3.3.0.0
+VIProductVersion 4.0.0.0
 VIAddVersionKey ProductName "${APP}"
 VIAddVersionKey FileDescription "${APP} Setup"
 VIAddVersionKey FileVersion ${VER}
@@ -16,7 +17,7 @@ VIAddVersionKey LegalCopyright ""
 !define MUI_ICON ../assets/app.ico
 !define MUI_UNICON ../assets/app.ico
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "This installs PC Control Panel for your Windows account and puts it on your Desktop and in the Start menu.$\r$\n$\r$\nIf the earlier version is running, close its black window first."
+!define MUI_WELCOMEPAGE_TEXT "This installs Kommand for your Windows account and puts it on your Desktop and in the Start menu.$\r$\n$\r$\nIf the earlier version is running, close its black window first."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP}.exe"
@@ -29,11 +30,23 @@ Section
   SetOutPath $INSTDIR
   IfFileExists "$INSTDIR\${APP}.exe" 0 +2
     ExecWait '"$INSTDIR\${APP}.exe" --quit'
+  IfFileExists "$LOCALAPPDATA\Programs\${OLD}\${OLD}.exe" 0 +2
+    ExecWait '"$LOCALAPPDATA\Programs\${OLD}\${OLD}.exe" --quit'
   nsExec::Exec 'taskkill /F /IM "${APP}.exe"'
+  Pop $0
+  nsExec::Exec 'taskkill /F /IM "${OLD}.exe"'
   Pop $0
   Sleep 400
   File "../out/${APP}.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+  ; Remove the app under its old name. Its settings stay, and Kommand picks them up when it starts.
+  Delete "$LOCALAPPDATA\Programs\${OLD}\${OLD}.exe"
+  Delete "$LOCALAPPDATA\Programs\${OLD}\Uninstall.exe"
+  Delete "$LOCALAPPDATA\Programs\${OLD}\icon-*.ico"
+  RMDir "$LOCALAPPDATA\Programs\${OLD}"
+  Delete "$DESKTOP\${OLD}.lnk"
+  Delete "$SMPROGRAMS\${OLD}.lnk"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${OLD}"
   ; Windows remembers icons by file name, so each version brings its own icon file and asks for a refresh.
   Delete "$INSTDIR\icon-*.ico"
   File "/oname=icon-${VER}.ico" "../assets/app.ico"
