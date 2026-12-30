@@ -7,10 +7,10 @@ OutFile "../out/PC Control Panel Setup.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 SetCompressor /SOLID lzma
-VIProductVersion 2.0.0.0
+VIProductVersion 3.0.0.0
 VIAddVersionKey ProductName "${APP}"
 VIAddVersionKey FileDescription "${APP} Setup"
-VIAddVersionKey FileVersion 2.0
+VIAddVersionKey FileVersion 3.0
 VIAddVersionKey LegalCopyright ""
 !define MUI_ICON ../assets/app.ico
 !define MUI_UNICON ../assets/app.ico
@@ -33,7 +33,7 @@ Section
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${APP}.exe"
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${APP}.exe"
   WriteRegStr HKCU "${UN}" DisplayName "${APP}"
-  WriteRegStr HKCU "${UN}" DisplayVersion "2.0"
+  WriteRegStr HKCU "${UN}" DisplayVersion "3.0"
   WriteRegStr HKCU "${UN}" DisplayIcon "$INSTDIR\${APP}.exe"
   WriteRegStr HKCU "${UN}" UninstallString '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UN}" NoModify 1

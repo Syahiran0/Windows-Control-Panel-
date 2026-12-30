@@ -327,9 +327,10 @@ namespace PanelApp
             }
         }
 
-        static object Tiles() { return new { tiles = Store.Tiles }; }
+        static object Tiles() { Notify(); return new { tiles = Store.Tiles }; }
 
-        static object Do(string op, Dictionary<string, object> d)
+        /// Runs one command. The phone and the PC window both use this, so they always agree.
+        public static object Do(string op, Dictionary<string, object> d)
         {
             if (Store.Tiles == null) Pc.AppsReady.WaitOne(8000);
             var id = Json.Str(d, "id");
@@ -337,7 +338,7 @@ namespace PanelApp
             {
                 case "state":
                     bool muted, charging; int vol = Pc.Volume(out muted), bat = Pc.Battery(out charging);
-                    return new { pc = Environment.MachineName, tiles = Store.Tiles ?? new List<Tile>(), vol, muted, bright = Pc.Brightness, cpu = Pc.Cpu, ram = Pc.Ram, bat, charging, input = Store.AllowInput, power = Store.AllowPower };
+                    return new { pc = Environment.MachineName, tiles = Store.Tiles ?? new List<Tile>(), vol, muted, bright = Pc.Brightness, cpu = Pc.Cpu, ram = Pc.Ram, bat, charging };
                 case "apps": Pc.AppsReady.WaitOne(8000); return new { apps = Pc.Apps.Select(a => new { name = a.Name, id = a.Id }) };
                 case "icon": return new { png = Pc.Icon(Json.Str(d, "ref")) };
                 case "windows": return new { windows = Pc.Windows().Select(w => new { id = w.Id.ToString(), title = w.Title, app = w.App, front = w.Front }) };
@@ -358,6 +359,8 @@ namespace PanelApp
                     {
                         int i = Store.Tiles.FindIndex(x => x.id == id); if (i < 0) throw new Problem("That button was removed.");
                         var x2 = Store.Tiles[i]; var name = (Json.Str(d, "name") ?? "").Trim(); if (name != "") x2.name = name.Length > 40 ? name.Substring(0, 40) : name;
+                        var value = Json.Str(d, "value");
+                        if (!string.IsNullOrWhiteSpace(value) && x2.type != "app") x2.value = Store.Clean(x2.type, value, x2.name).value;
                         Look(x2, d); int to = Math.Max(0, Math.Min(Store.Tiles.Count - 1, i + Json.Int(d, "move", 60)));
                         Store.Tiles.RemoveAt(i); Store.Tiles.Insert(to, x2); Store.Save(); return Tiles();
                     }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -12,130 +11,43 @@ using Microsoft.Win32;
 
 namespace PanelApp
 {
-    static class Look
-    {
-        public static readonly Color Body = Hex(0xE4E0D5), Well = Hex(0xD3CEC0), Cap = Hex(0xFAF8F1), Edge = Hex(0xA8A291), Ink = Hex(0x23262A), Soft = Hex(0x5C5A50), Hot = Hex(0xC43F16), HotEdge = Hex(0x8A2A0C), Ok = Hex(0x2C7A4B), RailSoft = Hex(0xB9B5A8);
-        static Color Hex(int v) { return Color.FromArgb(255, v >> 16 & 255, v >> 8 & 255, v & 255); }
-        public static float Scale = 1;
-        public static int S(int v) { return (int)Math.Round(v * Scale); }
-        static readonly Dictionary<string, Font> fonts = new Dictionary<string, Font>();
-        public static Font F(float size, bool bold = false, string family = "Segoe UI")
-        {
-            var k = family + size + bold; Font f; if (fonts.TryGetValue(k, out f)) return f;
-            return fonts[k] = new Font(family, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
-        }
-        public static GraphicsPath Round(RectangleF r, float d)
-        {
-            var p = new GraphicsPath(); d *= 2;
-            p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p;
-        }
-        public static void Fill(Graphics g, Color c, RectangleF r, float rad) { using (var b = new SolidBrush(c)) using (var p = Round(r, rad)) g.FillPath(b, p); }
-    }
-
-    /// A keyboard-style key, the same look as the buttons on the phone.
-    class KeyButton : Button
-    {
-        public bool Hot; bool down;
-        public KeyButton(string text) { Text = text; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true); Font = Look.F(10, true); Cursor = Cursors.Hand; }
-        protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
-        protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics; g.Clear(Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
-            int d = Look.S(4), o = down ? Look.S(3) : 0;
-            Look.Fill(g, Hot ? Look.HotEdge : Look.Edge, new RectangleF(1, d, Width - 2, Height - d - 1), Look.S(7));
-            var r = new Rectangle(1, 1 + o, Width - 2, Height - d - 2);
-            Look.Fill(g, Hot ? Look.Hot : Look.Cap, r, Look.S(7));
-            if (Focused && ShowFocusCues) using (var p = new Pen(Hot ? Color.White : Look.Hot, 2)) using (var q = Look.Round(RectangleF.Inflate(r, -4, -4), Look.S(4))) g.DrawPath(p, q);
-            TextRenderer.DrawText(g, Text, Font, r, Hot ? Color.White : Look.Ink, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-        }
-    }
-
-    class NavButton : RadioButton
-    {
-        readonly string glyph;
-        public NavButton(string text, string glyph) { Text = text; this.glyph = glyph; Appearance = Appearance.Button; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true); Font = Look.F(11, true); Cursor = Cursors.Hand; }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics; g.Clear(Look.Ink); g.SmoothingMode = SmoothingMode.AntiAlias;
-            if (Checked) Look.Fill(g, Color.FromArgb(255, 62, 66, 72), new RectangleF(0, 0, Width - 1, Height - 1), Look.S(8));
-            if (Focused && ShowFocusCues) using (var p = new Pen(Look.RailSoft)) using (var q = Look.Round(new RectangleF(2, 2, Width - 5, Height - 5), Look.S(6))) g.DrawPath(p, q);
-            var c = Checked ? Color.White : Look.RailSoft;
-            TextRenderer.DrawText(g, glyph, Look.F(13, false, "Segoe MDL2 Assets"), new Rectangle(Look.S(12), 0, Look.S(26), Height), c, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(Look.S(46), 0, Width - Look.S(46), Height), c, TextFormatFlags.VerticalCenter);
-        }
-    }
-
-    class Toggle : CheckBox
-    {
-        readonly string detail;
-        public Toggle(string text, string detail, bool on) { Text = text; this.detail = detail; Checked = on; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true); Cursor = Cursors.Hand; AccessibleDescription = detail; }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics; g.Clear(Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias; int w = Look.S(46), h = Look.S(26), x = Width - w - Look.S(4), y = (Height - h) / 2;
-            TextRenderer.DrawText(g, Text, Look.F(11, true), new Rectangle(0, Look.S(8), x - 10, Look.S(24)), Look.Ink, TextFormatFlags.Left);
-            TextRenderer.DrawText(g, detail, Look.F(9.5f), new Rectangle(0, Look.S(32), x - 10, Look.S(22)), Look.Soft, TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-            Look.Fill(g, Checked ? Look.Ok : Look.Edge, new RectangleF(x, y, w, h), h / 2f - .5f);
-            int k = h - Look.S(6); using (var b = new SolidBrush(Look.Cap)) g.FillEllipse(b, Checked ? x + w - k - Look.S(3) : x + Look.S(3), y + Look.S(3), k, k);
-            if (Focused && ShowFocusCues) using (var p = new Pen(Look.Hot, 2)) using (var q = Look.Round(new RectangleF(x - 3, y - 3, w + 6, h + 6), h / 2f + 2)) g.DrawPath(p, q);
-            using (var p = new Pen(Look.Well)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);
-        }
-    }
-
-    class QrView : Control
-    {
-        bool[,] code; string text;
-        public QrView() { DoubleBuffered = true; AccessibleName = "QR code to scan with your phone"; }
-        public void Display(string t) { if (t == text) return; text = t; code = t == null ? null : Qr.Encode(t); Invalidate(); }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics; g.Clear(Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
-            Look.Fill(g, Look.Edge, new RectangleF(0, Look.S(8), Width - 1, Height - Look.S(8) - 1), Look.S(12));
-            Look.Fill(g, Color.White, new RectangleF(0, 0, Width - 1, Height - Look.S(7)), Look.S(12));
-            if (code == null) { TextRenderer.DrawText(g, "No network yet.\nConnect the phone with a cable,\nBluetooth or Wi-Fi.", Look.F(10.5f), new Rectangle(0, 0, Width, Height), Look.Soft, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter); return; }
-            g.SmoothingMode = SmoothingMode.None; int n = code.GetLength(0), m = Math.Min(Width, Height - Look.S(7)) / (n + 8), x0 = (Width - m * n) / 2, y0 = (Height - Look.S(7) - m * n) / 2;
-            for (int x = 0; x < n; x++) for (int y = 0; y < n; y++) if (code[x, y]) g.FillRectangle(Brushes.Black, x0 + x * m, y0 + y * m, m, m);
-        }
-    }
-
     class Net { public string Label, Ip; public int Rank; }
 
     class MainForm : Form
     {
-        readonly Panel content = new Panel(); readonly Panel[] pages = new Panel[3]; readonly NavButton[] nav = new NavButton[3];
-        readonly QrView qr = new QrView(); readonly Panel picks = new Panel(); readonly Panel phones = new Panel();
-        readonly Label status = new Label(); readonly KeyButton pause = new KeyButton("Pause control");
-        readonly NotifyIcon tray = new NotifyIcon(); readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 3000 };
-        string chosen, picksKey, phonesKey; bool quitting; readonly bool startHidden; bool hinted;
+        readonly Panel[] pages = new Panel[3]; readonly NavButton[] nav = new NavButton[3]; readonly QrView qr = new QrView(); readonly Panel picks = new Panel(), phones = new Panel();
+        readonly Label status = new Label(), title = new Label(), volText = new Label(), brightText = new Label(); readonly Key pause = new Key("Pause control", "pause"), mute = new Key("", "sound");
+        readonly Fader volume = new Fader("Volume"), bright = new Fader("Screen brightness") { Min = 5 }; readonly StatusView meters = new StatusView(); readonly DeckGrid deck = new DeckGrid(); Card brightCard, deckCard; Key add;
+        readonly NotifyIcon tray = new NotifyIcon(); readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 1000 };
+        string chosen, picksKey, phonesKey; bool quitting, muted, hinted; readonly bool startHidden; int ticks, wantBright = -1; bool settingBright; List<Net> nets = new List<Net>();
         static int S(int v) { return Look.S(v); }
 
         public MainForm(bool hidden)
         {
-            startHidden = hidden; Text = "PC Control Panel"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Body; ForeColor = Look.Ink; Font = Look.F(10.5f);
-            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(S(900), S(600));
-            using (var s = typeof(MainForm).Assembly.GetManifestResourceStream("app.ico")) Icon = new Icon(s);
-            var rail = new Panel { BackColor = Look.Ink, Bounds = new Rectangle(0, 0, S(212), S(600)) }; Controls.Add(rail);
-            content.Bounds = new Rectangle(S(212), 0, S(688), S(600)); Controls.Add(content);
-            rail.Controls.Add(new Label { Text = "PC Control\nPanel", ForeColor = Color.White, Font = Look.F(16, true), Bounds = new Rectangle(S(20), S(26), S(180), S(70)) });
-            string[] names = { "Connect", "Phones", "Settings" }, glyphs = { "\uED14", "\uE8EA", "\uE713" };
+            startHidden = hidden; Text = "PC Control Panel"; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Black; ForeColor = Look.Ink; Font = Look.F(10.5f); DoubleBuffered = true;
+            FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(S(1080), S(664)); Icon = new Icon(Look.Resource("app.ico"));
+            var logo = new Icon(Look.Resource("app.ico"), 64, 64).ToBitmap(); Controls.Add(new PictureBox { Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(S(24), S(24), S(44), S(44)), AccessibleName = "PC Control Panel" });
+            string[] names = { "Panel", "Phones", "Settings" }, glyphs = { "grid", "phone", "settings" };
             for (int i = 0; i < 3; i++)
             {
-                int n = i; pages[i] = new Panel { Dock = DockStyle.Fill, Visible = false }; content.Controls.Add(pages[i]);
-                nav[i] = new NavButton(names[i], glyphs[i]) { Bounds = new Rectangle(S(12), S(116 + i * 50), S(188), S(44)) };
-                nav[i].CheckedChanged += (a, b) => { pages[n].Visible = nav[n].Checked; Refresh2(); }; rail.Controls.Add(nav[i]);
+                int n = i; pages[i] = new Panel { Visible = false, Bounds = new Rectangle(S(92), S(92), S(988), S(572)) }; Controls.Add(pages[i]);
+                nav[i] = new NavButton(names[i], glyphs[i]) { Bounds = new Rectangle(S(12), S(100 + i * 74), S(68), S(66)) }; nav[i].CheckedChanged += (a, b) => { pages[n].Visible = nav[n].Checked; Refresh2(); }; Controls.Add(nav[i]);
             }
-            status.ForeColor = Look.RailSoft; status.Font = Look.F(9.5f); status.Bounds = new Rectangle(S(20), S(476), S(180), S(46)); rail.Controls.Add(status);
-            pause.Bounds = new Rectangle(S(16), S(534), S(180), S(46)); pause.Click += (a, b) => Pause(!Store.Paused); rail.Controls.Add(pause);
-            BuildConnect(); BuildPhones(); BuildSettings(); nav[0].Checked = true;
+            title.Text = Environment.MachineName; title.Font = Look.Bold(20); title.UseMnemonic = false; title.Bounds = new Rectangle(S(104), S(18), S(560), S(38)); Controls.Add(title);
+            status.Font = Look.F(10); status.ForeColor = Look.Soft; status.Bounds = new Rectangle(S(107), S(56), S(560), S(24)); Controls.Add(status);
+            pause.Rest = Look.Card; pause.At(876, 24, 180, 46); pause.Click += (a, b) => Pause(!Store.Paused); Controls.Add(pause);
+            BuildPanel(); BuildPhones(); BuildSettings(); nav[0].Checked = true;
 
             tray.Icon = new Icon(Icon, SystemInformation.SmallIconSize); tray.Text = "PC Control Panel"; tray.DoubleClick += (a, b) => Open();
             var menu = new ContextMenuStrip(); menu.Items.Add("Open", null, (a, b) => Open()); var pi = menu.Items.Add("Pause control", null, (a, b) => Pause(!Store.Paused));
             menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("Quit", null, (a, b) => Quit());
             menu.Opening += (a, b) => pi.Text = Store.Paused ? "Resume control" : "Pause control"; tray.ContextMenuStrip = menu; tray.Visible = true;
-            timer.Tick += (a, b) => Refresh2(); timer.Start(); Server.Changed += () => Ui(Refresh2); Server.AskToAllow = Ask;
+            timer.Tick += (a, b) => { ticks++; Refresh2(); }; timer.Start(); Server.Changed += () => Ui(Refresh2); Server.AskToAllow = Ask;
         }
 
         void Ui(Action a) { try { if (IsHandleCreated && !IsDisposed) BeginInvoke(a); } catch (InvalidOperationException) { } }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Look.DarkTitle(this); }
+        protected override void OnShown(EventArgs e) { base.OnShown(e); Refresh2(); }
         protected override void SetVisibleCore(bool v) { if (startHidden && !IsHandleCreated) { CreateHandle(); v = false; } base.SetVisibleCore(v); }
         public void Open() { Show(); WindowState = FormWindowState.Normal; TopMost = true; TopMost = false; Activate(); Refresh2(); }
         public void Quit() { quitting = true; tray.Visible = false; Store.Save(); Application.Exit(); }
@@ -152,37 +64,62 @@ namespace PanelApp
             base.OnFormClosing(e);
         }
 
-        static Label Head(Panel p, string t) { var l = new Label { Text = t, Font = Look.F(20, true), Bounds = new Rectangle(S(36), S(26), S(620), S(44)) }; p.Controls.Add(l); return l; }
-        static Label Para(Panel p, string t, int x, int y, int w, int h) { var l = new Label { Text = t, Bounds = new Rectangle(S(x), S(y), S(w), S(h)), ForeColor = Look.Ink }; p.Controls.Add(l); return l; }
+        static Label Say(Control p, string t, Font f, Color c, int x, int y, int w, int h) { var l = new Label { Text = t, Font = f, ForeColor = c, BackColor = p.BackColor, UseMnemonic = false, Bounds = new Rectangle(S(x), S(y), S(w), S(h)) }; p.Controls.Add(l); return l; }
+        static void Safe(Action a) { try { a(); } catch (Exception) { } } // a missing sound device or screen must not close the app
 
-        void BuildConnect()
+        Card FaderCard(Panel p, int x, string name, Label value, Fader f)
         {
-            var p = pages[0]; Head(p, "Connect your phone");
-            qr.Bounds = new Rectangle(S(36), S(88), S(280), S(287)); p.Controls.Add(qr);
-            picks.Bounds = new Rectangle(S(36), S(394), S(280), S(190)); p.Controls.Add(picks);
-            Para(p, "1.  Scan the code with the iPhone camera and open it in Safari.", 350, 88, 310, 46);
-            Para(p, "2.  Click Allow here on the PC.", 350, 140, 310, 26);
-            Para(p, "3.  In Safari, tap Share, then Add to Home Screen.", 350, 172, 310, 46);
-            var steps = new[] {
-                "USB cable: turn on Personal Hotspot on the iPhone, plug it in and tap Trust. Windows needs the Apple Devices app.",
-                "Bluetooth: turn on Personal Hotspot and pair the iPhone. In Devices and Printers, right-click it, then Connect using, Access point.",
-                "Wi-Fi: put the PC and phone on the same Wi-Fi. Use this if the iPhone has no SIM." };
-            int[] y = { 236, 304, 390 }, h = { 66, 84, 48 };
-            for (int i = 0; i < 3; i++) Para(p, steps[i], 350, y[i], 310, h[i]).ForeColor = Look.Soft;
-            Para(p, "Page won't open on the phone? Windows Firewall may be blocking this app.", 350, 456, 310, 46).ForeColor = Look.Soft;
-            var fw = new KeyButton("Open Firewall settings") { Bounds = new Rectangle(S(350), S(510), S(210), S(44)) };
-            fw.Click += (a, b) => { try { Process.Start("firewall.cpl"); } catch { } }; p.Controls.Add(fw);
+            var c = new Card(x, 0, 124, 548); p.Controls.Add(c); Say(c, name, Look.F(10), Look.Soft, 18, 18, 100, 22);
+            value.Font = Look.Light(26); value.ForeColor = Look.Ink; value.BackColor = Look.Card; value.Bounds = new Rectangle(S(12), S(40), S(108), S(48)); c.Controls.Add(value);
+            f.Bounds = new Rectangle(S(16), S(98), S(92), S(370)); c.Controls.Add(f); return c;
         }
+
+        void BuildPanel()
+        {
+            var p = pages[0]; var v = FaderCard(p, 12, "Volume", volText, volume); volume.Moved += n => { volText.Text = n.ToString(); Safe(() => Pc.SetVolume(n)); };
+            mute.At(16, 482, 92, 48); mute.AccessibleName = "Mute"; mute.Click += (a, b) => { muted = !muted; Safe(() => Pc.SetMute(muted)); Refresh2(); }; v.Controls.Add(mute);
+            brightCard = FaderCard(p, 148, "Brightness", brightText, bright); bright.Height = S(432); bright.Moved += SetBright;
+
+            deckCard = new Card(284, 0, 448, 548); p.Controls.Add(deckCard); Say(deckCard, "Phone buttons", Look.Bold(12), Look.Ink, 18, 15, 250, 26); Say(deckCard, "Click to change, drag to move", Look.F(9.5f), Look.Soft, 18, 41, 280, 22);
+            add = new Key("Add", "plus"); add.Click += (a, b) => Edit(null); deckCard.Controls.Add(add); deckCard.Controls.Add(deck);
+            deck.Picked += Edit; deck.Dropped += (t, by) => { try { Server.Do("edit", new Dictionary<string, object> { { "id", t.id }, { "move", by } }); } catch (Problem) { } Refresh2(); };
+
+            var s = new Card(744, 0, 220, 212); p.Controls.Add(s); meters.Bounds = new Rectangle(S(18), S(12), S(184), S(190)); s.Controls.Add(meters);
+            var m = new Card(744, 224, 220, 156); p.Controls.Add(m); Say(m, "Music", Look.F(10), Look.Soft, 18, 16, 180, 22); string[] mk = { "prev", "playpause", "next" }, mg = { "prev", "play", "next" }, ml = { "Previous track", "Play or pause", "Next track" };
+            for (int i = 0; i < 3; i++) { var k = mk[i]; var b = new Key("", mg[i]) { AccessibleName = ml[i], Stacked = true }.At(14 + i * 66, 50, 60, 88); b.Click += (x, y) => Safe(() => Pc.Press(k)); m.Controls.Add(b); }
+            var w = new Card(744, 392, 220, 156); p.Controls.Add(w); Say(w, "This PC", Look.F(10), Look.Soft, 18, 16, 180, 22);
+            var l = new Key("Lock", "lock") { Stacked = true }.At(14, 50, 93, 88); l.Click += (a, b) => Safe(() => Pc.Power("lock")); w.Controls.Add(l); var z = new Key("Sleep", "moon") { Stacked = true }.At(113, 50, 93, 88); z.Click += (a, b) => Safe(() => Pc.Power("sleep")); w.Controls.Add(z);
+            Arrange(false);
+        }
+
+        void Arrange(bool hasBright)
+        {
+            int x = hasBright ? 284 : 148, w = 732 - x; if (brightCard.Visible == hasBright && deckCard.Left == S(x) && deck.Width > S(100)) return;
+            brightCard.Visible = hasBright; deckCard.SetBounds(S(x), 0, S(w), S(548)); add.At(w - 112, 16, 96, 42); deck.SetBounds(S(16), S(76), S(w - 24), S(456)); deck.Cols = hasBright ? 4 : 5; deckCard.Invalidate(true);
+        }
+
+        void SetBright(int n)
+        {
+            brightText.Text = n.ToString(); wantBright = n; if (settingBright) return; settingBright = true;
+            ThreadPool.QueueUserWorkItem(o => { int done = -1; while (done != wantBright) { done = wantBright; Safe(() => Pc.SetBrightness(done)); } settingBright = false; });
+        }
+
+        void Edit(Tile t) { using (var f = new TileForm(t)) f.ShowDialog(this); Refresh2(); }
 
         void BuildPhones()
         {
-            Head(pages[1], "Allowed phones"); Para(pages[1], "Only these phones can control this PC. Remove one and it stops working straight away.", 36, 76, 620, 28).ForeColor = Look.Soft;
-            phones.Bounds = new Rectangle(S(36), S(120), S(630), S(460)); phones.AutoScroll = true; pages[1].Controls.Add(phones);
+            var p = pages[1]; var c = new Card(12, 0, 336, 548); p.Controls.Add(c); Say(c, "Scan to connect", Look.Bold(12), Look.Ink, 24, 20, 280, 26);
+            qr.Bounds = new Rectangle(S(24), S(60), S(288), S(288)); c.Controls.Add(qr); picks.BackColor = Look.Card; picks.Bounds = new Rectangle(S(20), S(366), S(296), S(164)); c.Controls.Add(picks);
+            var a = new Card(360, 0, 604, 232); p.Controls.Add(a); Say(a, "Allowed phones", Look.Bold(12), Look.Ink, 24, 20, 300, 26); phones.BackColor = Look.Card; phones.Bounds = new Rectangle(S(24), S(54), S(562), S(166)); phones.AutoScroll = true; a.Controls.Add(phones);
+            var h = new Card(360, 244, 604, 304); p.Controls.Add(h); Say(h, "Scan the code with the iPhone camera, open it in Safari, then click Allow here. To keep it, tap Share, then Add to Home Screen.", Look.F(10.5f), Look.Ink, 24, 18, 556, 46);
+            string[] n = { "USB cable", "Bluetooth", "Wi-Fi" }, d = { "Turn on Personal Hotspot on the iPhone, plug it in and tap Trust. Windows needs the Apple Devices app.", "Turn on Personal Hotspot and pair the iPhone. In Devices and Printers, right-click it, then Connect using, Access point.", "Put the PC and the phone on the same Wi-Fi. Use this if the iPhone has no SIM." };
+            for (int i = 0; i < 3; i++) { Say(h, n[i], Look.Bold(10), Look.Ink, 24, 78 + i * 52, 110, 24); Say(h, d[i], Look.F(10), Look.Soft, 140, 78 + i * 52, 440, 46); }
+            Say(h, "Page won't open? Check Windows Firewall.", Look.F(10), Look.Soft, 24, 252, 380, 24); var fw = new Key("Firewall settings").At(424, 242, 160, 44); fw.Click += (x, y) => Safe(() => Process.Start("firewall.cpl").Dispose()); h.Controls.Add(fw);
         }
 
         void BuildSettings()
         {
-            var p = pages[2]; Head(p, "Settings");
+            var c = new Card(12, 0, 952, 366); pages[2].Controls.Add(c);
             var items = new[] {
                 new Toggle("Start with Windows", "The panel is ready whenever the PC is on.", AutoStart),
                 new Toggle("Mouse, keyboard and shortcuts", "Phones can move the mouse, type and press shortcut keys.", Store.AllowInput),
@@ -190,10 +127,10 @@ namespace PanelApp
             items[0].CheckedChanged += (a, b) => AutoStart = items[0].Checked;
             items[1].CheckedChanged += (a, b) => { Store.AllowInput = items[1].Checked; Store.Save(); };
             items[2].CheckedChanged += (a, b) => { Store.AllowPower = items[2].Checked; Store.Save(); };
-            for (int i = 0; i < 3; i++) { items[i].Bounds = new Rectangle(S(36), S(84 + i * 68), S(616), S(64)); p.Controls.Add(items[i]); }
-            var r = new KeyButton("Refresh app list") { Bounds = new Rectangle(S(36), S(312), S(180), S(44)) }; r.Click += (a, b) => Pc.RefreshApps(); p.Controls.Add(r);
-            Para(p, "Use this after installing a new app, so the phone can find it.", 232, 322, 420, 28).ForeColor = Look.Soft;
-            Para(p, "Version " + Application.ProductVersion, 36, 552, 300, 26).ForeColor = Look.Soft;
+            for (int i = 0; i < 3; i++) { items[i].Bounds = new Rectangle(S(28), S(16 + i * 82), S(896), S(78)); c.Controls.Add(items[i]); }
+            Say(c, "App list", Look.Bold(11), Look.Ink, 28, 280, 300, 25); Say(c, "Refresh it after installing an app, so you can add it as a button.", Look.F(9.5f), Look.Soft, 28, 306, 600, 24);
+            var r = new Key("Refresh", "restart").At(792, 282, 132, 48); r.Click += (a, b) => Pc.RefreshApps(); c.Controls.Add(r);
+            Say(pages[2], "PC Control Panel " + Application.ProductVersion, Look.F(9.5f), Look.Soft, 40, 384, 400, 24);
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -226,40 +163,37 @@ namespace PanelApp
 
         void Refresh2()
         {
-            List<Device> devs; lock (Store.Lock) devs = Store.Devices.ToList();
-            int live = devs.Count(d => DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15));
-            status.Text = Store.Paused ? "Paused. Phones can't\ncontrol this PC." : live == 0 ? "Ready. No phone\nconnected." : live == 1 ? "1 phone connected" : live + " phones connected";
-            pause.Text = Store.Paused ? "Resume control" : "Pause control"; pause.Hot = Store.Paused; pause.Invalidate();
+            List<Device> devs; lock (Store.Lock) devs = Store.Devices.ToList(); int live = devs.Count(d => DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15));
+            status.Text = Store.Paused ? "Paused. Phones can't control this PC." : live == 0 ? "Ready. No phone connected." : live == 1 ? "1 phone connected" : live + " phones connected"; status.ForeColor = Store.Paused ? Look.Hot : live > 0 ? Look.Ok : Look.Soft;
+            if (pause.Active != Store.Paused || pause.Text == "") { pause.Active = Store.Paused; pause.Text = Store.Paused ? "Resume control" : "Pause control"; pause.Glyph = Store.Paused ? "play" : "pause"; pause.Invalidate(); }
             if (!Visible) return;
             if (pages[0].Visible)
             {
-                var nets = Networks(); var cur = nets.FirstOrDefault(n => n.Ip == chosen) ?? nets.FirstOrDefault();
-                qr.Display(cur == null ? null : "http://" + cur.Ip + ":" + Server.Port + "/#n=" + Crypto.B64(Server.CurrentPairing().Secret));
-                var key = string.Join(",", nets.Select(n => n.Label + n.Ip)) + "|" + (cur == null ? "" : cur.Ip);
-                if (key != picksKey)
-                {
-                    picksKey = key; Clear(picks); int y = 0;
-                    foreach (var n in nets)
-                    {
-                        var net = n; var b = new RadioButton { Text = n.Label + "   " + n.Ip, Checked = n == cur, Bounds = new Rectangle(S(4), S(y), S(272), S(34)), Font = Look.F(10.5f, n == cur), Cursor = Cursors.Hand };
-                        b.Click += (a, c) => { chosen = net.Ip; Refresh2(); }; picks.Controls.Add(b); y += 36;
-                    }
-                }
+                bool m, ch; int v = Pc.Volume(out m), b = Pc.Brightness, bat = Pc.Battery(out ch); volume.Enabled = mute.Enabled = v >= 0; volume.Display(Math.Max(0, v)); volText.Text = v < 0 ? "None" : volume.Value.ToString();
+                if (m != muted || mute.Tag == null) { muted = m; mute.Tag = 1; mute.Glyph = m ? "mute" : "sound"; mute.Active = m; mute.AccessibleName = m ? "Turn sound on" : "Mute"; } mute.Glyph = muted ? "mute" : "sound"; mute.Active = muted; mute.Invalidate();
+                Arrange(b >= 0); if (b >= 0) { bright.Display(b); brightText.Text = bright.Value.ToString(); }
+                meters.Display(Pc.Cpu, Pc.Ram, bat, ch); lock (Store.Lock) deck.Display((Store.Tiles ?? new List<Tile>()).ToList());
             }
-            if (pages[1].Visible)
+            if (pages[1].Visible) RefreshPhones(devs);
+        }
+
+        void RefreshPhones(List<Device> devs)
+        {
+            if (nets.Count == 0 || ticks % 3 == 0) nets = Networks(); var cur = nets.FirstOrDefault(n => n.Ip == chosen) ?? nets.FirstOrDefault();
+            qr.Display(cur == null ? null : "http://" + cur.Ip + ":" + Server.Port + "/#n=" + Crypto.B64(Server.CurrentPairing().Secret));
+            var key = string.Join(",", nets.Select(n => n.Label + n.Ip)) + "|" + (cur == null ? "" : cur.Ip);
+            if (key != picksKey)
             {
-                var key = string.Join("|", devs.Select(d => d.Id + (DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15)))); if (key == phonesKey) return;
-                phonesKey = key; Clear(phones); int y = 0;
-                if (devs.Count == 0) phones.Controls.Add(new Label { Text = "No phones yet. Open Connect and scan the code.", Bounds = new Rectangle(0, S(8), S(600), S(30)) });
-                foreach (var d in devs)
-                {
-                    var dev = d; bool on = DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15); var row = new Panel { Bounds = new Rectangle(0, S(y), S(606), S(68)) };
-                    row.Controls.Add(new Label { Text = d.Name, Font = Look.F(12, true), Bounds = new Rectangle(0, S(8), S(400), S(26)) });
-                    row.Controls.Add(new Label { Text = (on ? "Connected now" : "Not connected") + ".  Added " + d.Added.ToLocalTime().ToString("d MMMM yyyy, HH:mm"), ForeColor = on ? Look.Ok : Look.Soft, Bounds = new Rectangle(0, S(35), S(440), S(24)) });
-                    var b = new KeyButton("Remove") { Bounds = new Rectangle(S(490), S(12), S(112), S(42)) };
-                    b.Click += (a, c) => { lock (Store.Lock) Store.Devices.Remove(dev); Store.Save(); phonesKey = null; Refresh2(); };
-                    row.Controls.Add(b); phones.Controls.Add(row); y += 74;
-                }
+                picksKey = key; Clear(picks); int y = 0;
+                foreach (var n in nets) { var net = n; var b = new Key(n.Label + "   " + n.Ip) { Active = n == cur, Font = Look.F(10) }.At(4, y, 288, 44); b.Click += (a, c) => { chosen = net.Ip; Refresh2(); }; picks.Controls.Add(b); y += 52; }
+            }
+            key = string.Join("|", devs.Select(d => d.Id + (DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15)))); if (key == phonesKey) return;
+            phonesKey = key; Clear(phones); int at = 0; if (devs.Count == 0) Say(phones, "No phones yet. Scan the code to add one.", Look.F(10.5f), Look.Soft, 0, 8, 500, 28);
+            foreach (var d in devs)
+            {
+                var dev = d; bool on = DateTime.UtcNow - d.Seen < TimeSpan.FromSeconds(15); Say(phones, d.Name, Look.Bold(12), Look.Ink, 0, at + 4, 380, 26);
+                Say(phones, (on ? "Connected now" : "Not connected") + ".  Added " + d.Added.ToLocalTime().ToString("d MMMM yyyy, HH:mm"), Look.F(9.5f), on ? Look.Ok : Look.Soft, 0, at + 31, 400, 22);
+                var b = new Key("Remove") { Danger = true }.At(424, at + 6, 112, 44); b.Click += (a, c) => { lock (Store.Lock) Store.Devices.Remove(dev); Store.Save(); phonesKey = null; Refresh2(); }; phones.Controls.Add(b); at += 62;
             }
         }
 
@@ -268,22 +202,22 @@ namespace PanelApp
         bool Ask(string name, string ip)
         {
             bool yes = false; var done = new ManualResetEvent(false);
-            Ui(() => { try { using (var f = new AskForm(name, ip, Icon)) yes = f.ShowDialog() == DialogResult.Yes; } finally { done.Set(); } });
+            Ui(() => { try { using (var f = new AskForm(name, ip)) yes = f.ShowDialog() == DialogResult.Yes; } finally { done.Set(); } });
             return done.WaitOne(130000) && yes;
         }
     }
 
-    class AskForm : Form
+    class QrView : Control
     {
-        public AskForm(string name, string ip, Icon icon)
+        bool[,] code; string text;
+        public QrView() { DoubleBuffered = true; AccessibleName = "QR code to scan with your phone"; }
+        public void Display(string t) { if (t == text) return; text = t; code = t == null ? null : Qr.Encode(t); Invalidate(); }
+        protected override void OnPaint(PaintEventArgs e)
         {
-            Func<int, int> S = Look.S; Text = "PC Control Panel"; Icon = icon; AutoScaleMode = AutoScaleMode.None; BackColor = Look.Body; ForeColor = Look.Ink; Font = Look.F(10.5f);
-            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; TopMost = true; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(S(440), S(222));
-            Controls.Add(new Label { Text = "Allow this " + name + "?", Font = Look.F(16, true), Bounds = new Rectangle(S(26), S(22), S(390), S(38)) });
-            Controls.Add(new Label { Text = "It will be able to open apps, type and use the mouse on this PC. Only allow it if you just scanned the code.\nAddress: " + ip, Bounds = new Rectangle(S(26), S(66), S(390), S(76)) });
-            var no = new KeyButton("Block") { DialogResult = DialogResult.No, Bounds = new Rectangle(S(26), S(156), S(186), S(48)) }; var yes = new KeyButton("Allow") { Hot = true, DialogResult = DialogResult.Yes, Bounds = new Rectangle(S(226), S(156), S(188), S(48)) };
-            Controls.Add(no); Controls.Add(yes); CancelButton = no; ActiveControl = no;
-            var t = new System.Windows.Forms.Timer { Interval = 120000 }; t.Tick += (a, b) => { DialogResult = DialogResult.No; }; t.Start(); Disposed += (a, b) => t.Dispose();
+            var g = e.Graphics; g.Clear(Parent.BackColor); Look.Smooth(g); var all = new Rectangle(0, 0, Width, Height); Look.Fill(g, code == null ? Look.Up : Color.White, all, Look.S(20));
+            if (code == null) { TextRenderer.DrawText(g, "No network yet.\nConnect the phone with a cable,\nBluetooth or Wi-Fi.", Look.F(10.5f), all, Look.Soft, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter); return; }
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None; g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.None; int n = code.GetLength(0), m = Width / (n + 7), x0 = (Width - m * n) / 2;
+            for (int x = 0; x < n; x++) for (int y = 0; y < n; y++) if (code[x, y]) g.FillRectangle(Brushes.Black, x0 + x * m, x0 + y * m, m, m);
         }
     }
 }

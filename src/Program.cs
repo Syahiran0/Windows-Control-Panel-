@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("PC Control Panel")]
 [assembly: AssemblyProduct("PC Control Panel")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyInformationalVersion("3.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 
 namespace PanelApp
@@ -39,7 +39,7 @@ namespace PanelApp
         static void Run(bool hidden, WaitHandle show, WaitHandle quit)
         {
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-            using (var g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) Look.Scale = Pc.Real ? g.DpiX / 96f : 1;
+            using (var g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) { var room = Screen.PrimaryScreen.WorkingArea; Look.Scale = Pc.Real ? Math.Max(.7f, Math.Min(g.DpiX / 96f, Math.Min((room.Width - 16) / 1080f, (room.Height - 48) / 664f))) : 1; } // always fits the screen
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PC Control Panel");
             Store.Load(folder); Pc.Start();
             new Thread(() => { Pc.AppsReady.WaitOne(); Store.MakeFirstTiles(); }) { IsBackground = true }.Start();
