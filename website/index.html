@@ -18,16 +18,18 @@
 </header>
 
 <main id="main">
-<section class="hero">
+<section class="hero" id="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <span class="pill">Version 4.0 for Windows 10 and 11</span>
   <h1>Your old iPhone, now a control panel for your PC</h1>
   <p>Open apps, press shortcuts, change the volume and move the mouse from the phone beside your keyboard.</p>
-  <div class="cta"><a class="btn" href="download/Kommand-Setup.exe" download>Download for Windows</a><a class="link" href="#connect">How it connects</a></div>
-  <div class="ribbon" id="ribbon" tabindex="0" role="group" aria-label="Screens from the app on a curved strip. Drag, or use the left and right arrow keys, to look around."><div class="ring" id="ring"></div></div>
-  <small class="hint">Drag to look around</small>
+  <div class="cta"><a class="btn" href="download/Kommand-Setup.exe" download>Download for Windows</a><a class="btn light" href="#connect">How it connects</a></div>
 </section>
 
 <section class="app" id="pc">
-  <div class="words"><h2>Set it up on the PC. Use it on the phone.</h2><p>Click a button to change its name, keys, icon or colour. Drag it to move it. Your phone follows a few seconds later.</p></div>
+  <h2>Set it up on the PC.<br>Use it on the phone.</h2>
+  <p>Click a button to change its name, keys, icon or colour. Drag it to move it. Your phone follows a few seconds later.</p>
+  <div class="link-up" aria-hidden="true"><img src="img/logo.png" width="84" height="84" alt=""></div>
   <img class="family" src="img/family.webp" width="2560" height="1420" alt="Kommand on a laptop, a tablet and a phone. The laptop shows the PC app with volume and brightness sliders, and the tablet and phone show the button deck." loading="lazy">
 </section>
 
@@ -63,6 +65,6 @@
 </section>
 </main>
 <footer><span>Kommand</span><a href="https://github.com/Syahiran0/Windows-Control-Panel-">Source on GitHub</a><span>Screens show sample data. iPhone is a trademark of Apple Inc. This app is not made by Apple.</span></footer>
-<script src="ribbon.js"></script>
+<script src="field.js"></script>
 </body>
 </html>
