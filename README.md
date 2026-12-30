@@ -11,6 +11,36 @@ Turn an old iPhone into a control panel for a Windows PC. The PC runs a small ap
 - Show processor, memory and battery levels
 - Lock, sleep, restart or shut down the PC
 
+## Interface
+
+### On the phone
+
+| Deck | Open apps | Mouse and keyboard |
+| :---: | :---: | :---: |
+| <img src="docs/images/phone-deck.png" width="230" alt="Deck with app and shortcut buttons, music keys and a volume slider"> | <img src="docs/images/phone-windows.png" width="230" alt="List of open windows with minimise and close buttons"> | <img src="docs/images/phone-mouse.png" width="230" alt="Trackpad with click buttons, a text box and arrow keys"> |
+
+| PC status and power | Edit the deck | Add a shortcut |
+| :---: | :---: | :---: |
+| <img src="docs/images/phone-pc.png" width="230" alt="Processor, memory and battery levels, and power buttons"> | <img src="docs/images/phone-edit.png" width="230" alt="Deck in edit mode with a pencil on each button and an Add button"> | <img src="docs/images/phone-add-shortcut.png" width="230" alt="Choosing keys and an icon for a new shortcut button"> |
+
+The panel follows the phone's light or dark setting. These screenshots are in Dark Mode. A brightness slider also appears on the PC tab when the screen supports it.
+
+### On the PC
+
+**Connect:** scan the code to add a phone.
+
+<img src="docs/images/pc-connect.png" width="700" alt="PC window showing a QR code and connection steps">
+
+**Phones:** see which phones are allowed, and remove them.
+
+<img src="docs/images/pc-phones.png" width="700" alt="PC window listing one allowed iPhone with a Remove button">
+
+**Settings:** choose what phones can do.
+
+<img src="docs/images/pc-settings.png" width="700" alt="PC window with switches for starting with Windows, input and power controls">
+
+*The Open apps screen and the PC window show sample data.*
+
 ## Connect a phone
 
 1. Start **PC Control Panel** on the PC. If Windows Firewall asks, choose Allow.
@@ -41,6 +71,7 @@ To make the installer as well, install [NSIS](https://nsis.sourceforge.io) and c
 | `src/phone.html` | The whole phone interface |
 | `assets/` | App icons and the script that draws them |
 | `installer/` | Installer script |
+| `docs/images/` | Screenshots for this README |
 
 ## Security
 
