@@ -156,8 +156,15 @@ namespace PanelApp
         static TcpListener listener; static int connections;
         static readonly List<Pairing> pairings = new List<Pairing>();
         static readonly ConcurrentDictionary<string, long> seen = new ConcurrentDictionary<string, long>();
-        static readonly byte[] Page = Resource("phone.html"), Icon = Resource("icon.png");
+        /// Changes whenever the app or the phone page does, so an open phone page knows to reload.
+        public static readonly string Build = MakeBuild();
+        static readonly byte[] Page = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Resource("phone.html")).Replace("__BUILD__", Build)), Icon = Resource("icon.png");
         static readonly Random jitter = new Random();
+
+        static string MakeBuild()
+        {
+            using (var h = SHA256.Create()) return System.Windows.Forms.Application.ProductVersion + "-" + BitConverter.ToString(h.ComputeHash(Resource("phone.html")), 0, 4).Replace("-", "").ToLowerInvariant();
+        }
 
         static byte[] Resource(string name)
         {
@@ -338,7 +345,7 @@ namespace PanelApp
             {
                 case "state":
                     bool muted, charging; int vol = Pc.Volume(out muted), bat = Pc.Battery(out charging);
-                    return new { pc = Environment.MachineName, tiles = Store.Tiles ?? new List<Tile>(), vol, muted, bright = Pc.Brightness, cpu = Pc.Cpu, ram = Pc.Ram, bat, charging };
+                    return new { pc = Environment.MachineName, build = Build, tiles = Store.Tiles ?? new List<Tile>(), vol, muted, bright = Pc.Brightness, cpu = Pc.Cpu, ram = Pc.Ram, bat, charging };
                 case "apps": Pc.AppsReady.WaitOne(8000); return new { apps = Pc.Apps.Select(a => new { name = a.Name, id = a.Id }) };
                 case "icon": return new { png = Pc.Icon(Json.Str(d, "ref")) };
                 case "windows": return new { windows = Pc.Windows().Select(w => new { id = w.Id.ToString(), title = w.Title, app = w.App, front = w.Front }) };

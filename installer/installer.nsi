@@ -1,16 +1,17 @@
 Unicode true
 !include MUI2.nsh
 !define APP "PC Control Panel"
+!define VER "3.3"
 !define UN "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 Name "${APP}"
-OutFile "../out/PC Control Panel Setup.exe"
+OutFile "../out/PC Control Panel Setup ${VER}.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 SetCompressor /SOLID lzma
-VIProductVersion 3.0.0.0
+VIProductVersion 3.3.0.0
 VIAddVersionKey ProductName "${APP}"
 VIAddVersionKey FileDescription "${APP} Setup"
-VIAddVersionKey FileVersion 3.0
+VIAddVersionKey FileVersion ${VER}
 VIAddVersionKey LegalCopyright ""
 !define MUI_ICON ../assets/app.ico
 !define MUI_UNICON ../assets/app.ico
@@ -28,13 +29,22 @@ Section
   SetOutPath $INSTDIR
   IfFileExists "$INSTDIR\${APP}.exe" 0 +2
     ExecWait '"$INSTDIR\${APP}.exe" --quit'
+  nsExec::Exec 'taskkill /F /IM "${APP}.exe"'
+  Pop $0
+  Sleep 400
   File "../out/${APP}.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${APP}.exe"
-  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${APP}.exe"
+  ; Windows remembers icons by file name, so each version brings its own icon file and asks for a refresh.
+  Delete "$INSTDIR\icon-*.ico"
+  File "/oname=icon-${VER}.ico" "../assets/app.ico"
+  Delete "$DESKTOP\${APP}.lnk"
+  Delete "$SMPROGRAMS\${APP}.lnk"
+  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${APP}.exe" "" "$INSTDIR\icon-${VER}.ico" 0
+  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${APP}.exe" "" "$INSTDIR\icon-${VER}.ico" 0
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   WriteRegStr HKCU "${UN}" DisplayName "${APP}"
-  WriteRegStr HKCU "${UN}" DisplayVersion "3.0"
-  WriteRegStr HKCU "${UN}" DisplayIcon "$INSTDIR\${APP}.exe"
+  WriteRegStr HKCU "${UN}" DisplayVersion "${VER}"
+  WriteRegStr HKCU "${UN}" DisplayIcon "$INSTDIR\icon-${VER}.ico"
   WriteRegStr HKCU "${UN}" UninstallString '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UN}" NoModify 1
   WriteRegDWORD HKCU "${UN}" NoRepair 1
@@ -43,6 +53,7 @@ Section Uninstall
   ExecWait '"$INSTDIR\${APP}.exe" --quit'
   Delete "$INSTDIR\${APP}.exe"
   Delete "$INSTDIR\Uninstall.exe"
+  Delete "$INSTDIR\icon-*.ico"
   RMDir "$INSTDIR"
   Delete "$DESKTOP\${APP}.lnk"
   Delete "$SMPROGRAMS\${APP}.lnk"

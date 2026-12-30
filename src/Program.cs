@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
@@ -8,9 +9,9 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("PC Control Panel")]
 [assembly: AssemblyProduct("PC Control Panel")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
-[assembly: AssemblyInformationalVersion("3.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
+[assembly: AssemblyInformationalVersion("3.3")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 
 namespace PanelApp
@@ -27,13 +28,22 @@ namespace PanelApp
                 bool asksQuit = args.Contains("--quit");
                 if (!first)
                 {
-                    if (asksQuit) { quit.Set(); try { only.WaitOne(8000); } catch (AbandonedMutexException) { } } else show.Set();
-                    return;
+                    if (!asksQuit && !OtherVersionRunning()) { show.Set(); return; }
+                    quit.Set(); bool gone; try { gone = only.WaitOne(8000); } catch (AbandonedMutexException) { gone = true; }
+                    if (asksQuit || !gone) return; // otherwise the old version has closed and this one takes over
                 }
                 if (asksQuit) return;
                 Run(args.Contains("--hidden"), show, quit);
                 GC.KeepAlive(only);
             }
+        }
+
+        static bool OtherVersionRunning()
+        {
+            using (var me = Process.GetCurrentProcess())
+                foreach (var p in Process.GetProcessesByName(me.ProcessName))
+                    using (p) try { if (p.Id != me.Id && p.SessionId == me.SessionId && p.MainModule.FileVersionInfo.FileVersion != me.MainModule.FileVersionInfo.FileVersion) return true; } catch (Exception) { }
+            return false;
         }
 
         static void Run(bool hidden, WaitHandle show, WaitHandle quit)

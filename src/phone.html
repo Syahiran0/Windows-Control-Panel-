@@ -39,7 +39,7 @@ input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radiu
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:236px;max-height:380px}.cols2.one{grid-template-columns:1fr}
 .col{background:var(--card);border-radius:24px;padding:14px;display:flex;flex-direction:column;min-width:0}.col .h{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:12px}.col .h output{color:var(--ink);font-size:20px;font-weight:300}.col .fader{background:#26282d}.col>svg{margin:12px auto 0;color:var(--soft)}
 .meters{display:flex;background:var(--card);border-radius:24px;padding:16px 0;margin-top:10px;flex:none}.meters div{padding:0 16px;flex:1}.meters b{display:block;font-size:30px;line-height:1.1;font-weight:300;letter-spacing:-.5px}.meters small{color:var(--soft)}.meters u{display:block;height:3px;border-radius:2px;background:#33363d;margin-top:10px;overflow:hidden}.meters u s{display:block;height:100%;background:var(--ink)}
-.pw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;flex:none}.pw .key{min-height:78px;font-size:12px;padding:8px 2px;border-radius:20px}.pw svg{margin:0 auto 7px}.pw .wide{grid-column:1/5;min-height:48px;font-size:14px;color:var(--soft)}
+.pw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;flex:none}.pw .key{min-height:78px;font-size:12px;padding:8px 2px;border-radius:20px}.pw svg{margin:0 auto 7px}#ver{grid-column:1/5;margin:2px 0 0;text-align:center;font-size:12px;color:var(--soft)}.pw .wide{grid-column:1/5;min-height:48px;font-size:14px;color:var(--soft)}
 #sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:5}#sheet.on{display:flex}
 #card{background:#0d0e10;border-top:1px solid var(--line);width:100%;max-height:92%;overflow-y:auto;border-radius:28px 28px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}#card>*{flex-shrink:0}#card h2{margin:0 4px 14px;font-size:20px;font-weight:600}#card p{margin:0 4px 16px;color:var(--soft)}#card .key{background:var(--up)}#card .key.hot{background:var(--ink)}
 #card .key.c-orange{background:#bf4a2e}#card .key.c-green{background:#22705a}#card .key.c-blue{background:#3a5fd0}#card .key.c-light{background:#f3f4f6}
@@ -51,7 +51,20 @@ input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radiu
 .empty{color:var(--soft);padding:24px 0;text-align:center}
 #gate{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}#gate.on{display:flex}#gate img{width:88px;height:88px;border-radius:21px;margin-bottom:26px;box-shadow:0 0 0 1px var(--line)}#gate h1{font-size:26px;font-weight:600;letter-spacing:-.4px;margin:0 0 10px}#gate p{margin:0;max-width:300px;color:var(--soft)}
 button:focus-visible,input:focus-visible,select:focus-visible,.fader:focus-visible{outline:2px solid #8fa6ff;outline-offset:2px}.fader:focus{outline-width:2px}
-@media(max-height:430px){header{padding:2px 20px}nav button{min-height:40px;padding:2px 0;font-size:13px}nav svg{display:none}#media{display:none!important}#mouse .keys{display:none}#toast{bottom:60px}#system.on{display:block}.cols2{height:200px;min-height:0}}
+@media(max-height:430px) and (max-width:479px){header{padding:2px 20px}#media{display:none!important}#mouse .keys{display:none}#toast{bottom:80px}}
+@media(orientation:landscape) and (min-width:480px){
+body{display:grid;grid-template-columns:72px auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+nav{grid-column:1;grid-row:1/3;grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);border-top:0;border-right:1px solid var(--line);padding:6px}nav button{min-height:0;padding:2px 0;font-size:11px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}nav button.on{background:var(--card)}nav svg{margin:0 0 3px}
+header{grid-column:3;grid-row:1;padding:8px 16px 2px 14px}#pc{font-size:18px}#edit{min-height:40px}main{grid-column:3;grid-row:2}section{padding:6px 14px 12px 12px}
+#media.on{grid-column:2;grid-row:1/3;grid-template-columns:72px 54px;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0 12px 12px}#media .key{grid-column:2!important;grid-row:auto!important;min-height:0;padding:0}#media #vol{grid-column:1;grid-row:1/5;min-height:0;height:auto}
+#vol.tall output{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:16px;font-weight:500;text-shadow:0 0 5px #000}
+.grid{min-height:100%;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:minmax(88px,1fr);align-content:start}.tile{height:auto;max-height:170px}
+#mouse.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,38%);grid-template-rows:auto auto auto 1fr;column-gap:10px;overflow-y:auto}#pad{grid-column:1;grid-row:1/5;min-height:150px}#mouse .row{grid-column:2}#mouse .row:nth-child(2){margin-top:0}
+#system.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;column-gap:10px}.cols2{grid-row:1/3;min-height:180px;max-height:none}.meters{margin-top:0}.pw{align-content:start}.col>span{display:none}.pw .key{min-height:66px}.pw .wide{min-height:44px}
+#sheet{justify-content:center}#card{max-width:600px;max-height:96%}#list{height:36vh;min-height:110px}#toast{left:auto;right:20px;bottom:20px;max-width:380px}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:640px){.col{padding:10px}.col .h{font-size:12px}.col .h output{font-size:16px}.meters div{padding:0 9px;min-width:0}.meters b{font-size:21px}.meters small{font-size:11px}.pw .key{font-size:10px}.pw .wide{font-size:13px}}
+@media(orientation:landscape) and (min-width:480px) and (min-height:561px){.grid{min-height:0;grid-auto-rows:120px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 @media(prefers-reduced-motion:reduce){.key{transition:none}.key:active{transform:none}}
 </style></head><body>
 <header><span id="pc">PC</span><div id="dot"></div><span id="st">Connecting</span><button id="edit">Edit</button></header>
@@ -65,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.fader:focus-visib
 <section id="system"><div class="cols2" id="duo"><div class="col"><div class="h">Volume<output id="vv2"></output></div><div class="fader tall" id="vol2" aria-label="Volume"></div><span data-i="sound" style="margin:12px auto 0;color:var(--soft)"></span></div>
 <div class="col" id="brow"><div class="h">Brightness<output id="bv"></output></div><div class="fader tall" id="bright" aria-label="Screen brightness"></div><span data-i="sun" style="margin:12px auto 0;color:var(--soft)"></span></div></div>
 <div class="meters" id="meters"></div>
-<div class="pw"><button class="key" data-s="lock" data-i="lock">Lock</button><button class="key" data-s="sleep" data-i="moon">Sleep</button><button class="key" data-s="restart" data-i="restart">Restart</button><button class="key stop" data-s="shutdown" data-i="power">Shut down</button><button class="key wide" data-s="cancel">Cancel shutdown or restart</button></div></section>
+<div class="pw"><button class="key" data-s="lock" data-i="lock">Lock</button><button class="key" data-s="sleep" data-i="moon">Sleep</button><button class="key" data-s="restart" data-i="restart">Restart</button><button class="key stop" data-s="shutdown" data-i="power">Shut down</button><button class="key wide" data-s="cancel">Cancel shutdown or restart</button><p id="ver">PC Control Panel <span id="vn"></span></p></div></section>
 </main>
 <div id="media" class="on"><button class="key" data-k="prev" data-i="prev" aria-label="Previous track"></button><button class="key" data-k="playpause" data-i="play" aria-label="Play or pause"></button><button class="key" data-k="next" data-i="next" aria-label="Next track"></button><button class="key" id="mute" style="grid-row:1/3;grid-column:4" aria-label="Mute"></button>
 <div class="fader bar" id="vol" aria-label="Volume"><output id="vv"></output></div></div>
@@ -169,21 +182,25 @@ all('[data-s]',function(b){b.onclick=function(){var a=b.getAttribute('data-s'),n
  var c=sheet(n+' your PC?');c.appendChild(el('p','',a==='sleep'?'The panel disconnects until you wake the PC.':'It happens after 20 seconds. Unsaved work can be lost.'));
  var y=el('button','key hot',n),k=el('button','key','Keep it on'),r=el('div','row r2');r.appendChild(k);r.appendChild(y);c.appendChild(r);k.onclick=shut;y.onclick=function(){shut();api('power',{action:a},function(q){if(q)toast(a==='sleep'?'Going to sleep.':'20 seconds. Tap Cancel to stop it.')})}}});
 // ---- faders: at most one request in flight, always ending on the last position
-function fader(id,op,min,shown){var b=$(id),tall=/tall/.test(b.className),f=el('div','f'),v=0,busy=false,next=null,held=0,down=false;f.appendChild(el('div','n'));b.insertBefore(f,b.firstChild);b.tabIndex=0;b.setAttribute('role','slider');b.setAttribute('aria-valuemin',min);b.setAttribute('aria-valuemax',100);if(tall)b.setAttribute('aria-orientation','vertical');
+function fader(id,op,min,shown){var b=$(id),tall,f=el('div','f'),v=0,busy=false,next=null,held=0,down=false;f.appendChild(el('div','n'));b.insertBefore(f,b.firstChild);b.tabIndex=0;b.setAttribute('role','slider');b.setAttribute('aria-valuemin',min);b.setAttribute('aria-valuemax',100);
  function size(){b.style.setProperty(tall?'--h':'--w',(tall?b.clientHeight:b.clientWidth)+'px')}
+ function turn(){tall=/tall/.test(b.className);f.style.width=f.style.height='';b.setAttribute('aria-orientation',tall?'vertical':'horizontal');paint(v)}
  function paint(n){v=n;f.style[tall?'height':'width']=n+'%';b.setAttribute('aria-valuenow',n);size();shown(n)}
  function go(){if(busy||next===null)return;var n=next;next=null;busy=true;api(op,{level:n},function(){busy=false;go()})}
  function set(n){n=Math.max(min,Math.min(100,Math.round(n)));held=Date.now();if(n===v)return;paint(n);next=n;go()}
  function at(e){var r=b.getBoundingClientRect(),t=e.touches?e.touches[0]:e;set(tall?(r.bottom-t.clientY)/r.height*100:(t.clientX-r.left)/r.width*100)}
  b.addEventListener('touchstart',function(e){e.preventDefault();at(e)},{passive:false});b.addEventListener('touchmove',function(e){e.preventDefault();at(e)},{passive:false});
- b.addEventListener('mousedown',function(e){down=true;at(e)});window.addEventListener('mousemove',function(e){if(down)at(e)});window.addEventListener('mouseup',function(){down=false});window.addEventListener('resize',size);
+ b.addEventListener('mousedown',function(e){down=true;at(e)});window.addEventListener('mousemove',function(e){if(down)at(e)});window.addEventListener('mouseup',function(){down=false});window.addEventListener('resize',size);b.turn=turn;turn();
  b.onkeydown=function(e){var d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5}[e.key];if(d){e.preventDefault();set(v+d)}};
  return function(n,force){if(force||Date.now()-held>1500&&!busy&&!down)paint(n)}}
 var setVol=fader('vol','volume',0,function(n){$('vv').textContent=$('vv2').textContent=n}),setVol2=fader('vol2','volume',0,function(n){$('vv').textContent=$('vv2').textContent=n}),setBright=fader('bright','brightness',5,function(n){$('bv').textContent=n});
+var wide=window.matchMedia('(orientation:landscape) and (min-width:480px)');function rotate(){$('vol').className='fader '+(wide.matches?'tall':'bar');$('vol').turn()}rotate();if(wide.addEventListener)wide.addEventListener('change',rotate);else wide.addListener(rotate);
 $('mute').onclick=function(){api('volume',{mute:!S.muted},function(r){if(r){S.muted=!S.muted;muteIcon()}})};
 function muteIcon(){$('mute').innerHTML=svg(S.muted?'mute':'sound');$('mute').setAttribute('aria-label',S.muted?'Turn sound on':'Mute')}
 function meter(v,n){var d=el('div');d.appendChild(el('b','',v+'%'));d.appendChild(el('small','',n));var u=el('u'),s=el('s');s.style.width=v+'%';u.appendChild(s);d.appendChild(u);return d}
-function load(){api('state',{},function(r){if(!r)return;S=r;$('pc').textContent=r.pc;if(!editing&&JSON.stringify(tiles)!==JSON.stringify(r.tiles)){tiles=r.tiles;draw()}else if(!tiles.length)draw();
+// A newer app on the PC means a newer page: fetch it, once per version.
+var BUILD='__BUILD__';function fresh(b){if(!b||b===BUILD)return false;try{if(sessionStorage.getItem('build')===b)return false;sessionStorage.setItem('build',b)}catch(e){return false}location.reload();return true}
+function load(){api('state',{},function(r){if(!r)return;if(fresh(r.build))return;S=r;$('pc').textContent=r.pc;$('vn').textContent=BUILD.split('-')[0];if(!editing&&JSON.stringify(tiles)!==JSON.stringify(r.tiles)){tiles=r.tiles;draw()}else if(!tiles.length)draw();
  if(r.vol>=0){setVol(r.vol);setVol2(r.vol)}muteIcon();$('brow').style.display=r.bright<0?'none':'';$('duo').className='cols2'+(r.bright<0?' one':'');if(r.bright>=0)setBright(r.bright);
  var m=$('meters');m.innerHTML='';m.appendChild(meter(r.cpu,'Processor'));m.appendChild(meter(r.ram,'Memory'));if(r.bat>=0)m.appendChild(meter(r.bat,r.charging?'Charging':'Battery'))},true)}
 

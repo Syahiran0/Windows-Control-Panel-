@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC Control Panel: control your PC from an old iPhone</title>
+<meta name="description" content="Turn an old iPhone into a control panel for your Windows PC. Open apps, press shortcuts, change the volume and use it as a trackpad.">
+<meta property="og:title" content="PC Control Panel"><meta property="og:description" content="Turn an old iPhone into a control panel for your Windows PC."><meta property="og:type" content="website"><meta property="og:image" content="img/share.png">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#main"><img src="img/logo.png" width="34" height="34" alt="">PC Control Panel</a>
+  <nav aria-label="Main"><a href="#pc">The app</a><a href="#connect">Connect</a><a href="#safe">Security</a><a href="https://github.com/Syahiran0/Windows-Control-Panel-">GitHub</a></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <h1>Your old iPhone, now a control panel for your PC</h1>
+  <p>Open apps, press shortcuts, change the volume and move the mouse from the phone beside your keyboard.</p>
+  <div class="cta"><a class="btn" href="download/PC-Control-Panel-Setup.exe" download>Download for Windows</a><a class="link" href="#connect">How it connects</a></div>
+  <div class="ribbon" id="ribbon" tabindex="0" role="group" aria-label="Screens from the app on a curved strip. Drag, or use the left and right arrow keys, to look around."><div class="ring" id="ring"></div></div>
+  <small class="hint">Drag to look around</small>
+</section>
+
+<section class="app" id="pc">
+  <div class="words"><h2>Set it up on the PC. Use it on the phone.</h2><p>Click a button to change its name, keys, icon or colour. Drag it to move it. Your phone follows a few seconds later.</p></div>
+  <img class="window" src="img/pc-panel.webp" width="2000" height="1230" alt="The PC app: tall volume and brightness sliders, a grid of phone buttons, processor and memory levels, music controls and lock and sleep buttons." loading="lazy">
+</section>
+
+<section class="turn">
+  <div class="words"><h2>Turn it sideways and it rearranges</h2><p>The menu moves to the left, the volume becomes a tall slider, and your buttons fill the rest.</p></div>
+  <div class="phone wide"><img src="img/phone-landscape.webp" width="1600" height="739" alt="The phone panel sideways, with the menu and volume slider on the left and buttons on the right." loading="lazy"></div>
+</section>
+
+<section class="screens">
+  <figure><div class="phone"><img src="img/phone-deck.webp" width="620" height="1066" alt="The deck: a grid of app, website and shortcut buttons above music controls." loading="lazy"></div><figcaption><b>Deck</b>Up to 60 buttons for apps, websites and keyboard shortcuts.</figcaption></figure>
+  <figure><div class="phone"><img src="img/phone-windows.webp" width="620" height="1066" alt="A list of windows open on the PC with minimise and close buttons." loading="lazy"></div><figcaption><b>Open apps</b>Switch to, minimise or close anything running on the PC.</figcaption></figure>
+  <figure><div class="phone"><img src="img/phone-mouse.webp" width="620" height="1066" alt="A trackpad with click buttons, a text box and arrow keys." loading="lazy"></div><figcaption><b>Mouse</b>A trackpad with two-finger scrolling, plus typing and arrow keys.</figcaption></figure>
+  <figure><div class="phone"><img src="img/phone-pc.webp" width="620" height="1066" alt="Volume and brightness sliders, processor and memory levels, and power buttons." loading="lazy"></div><figcaption><b>PC</b>Volume, brightness, processor, memory, lock, sleep and shut down.</figcaption></figure>
+</section>
+
+<section class="connect" id="connect">
+  <h2>Connected in three steps</h2>
+  <ol><li><b>Install it on the PC</b>Run the download. If Windows Firewall asks, choose Allow.</li><li><b>Scan the code</b>Open Phones in the app and point the iPhone camera at the screen.</li><li><b>Click Allow</b>Then add the page to your Home Screen, and it opens like an app.</li></ol>
+  <dl><div><dt>Wi-Fi</dt><dd>Put the PC and phone on the same network. No SIM needed.</dd></div><div><dt>USB cable</dt><dd>Uses the iPhone's Personal Hotspot, so it needs a SIM with data. Windows also needs the Apple Devices app.</dd></div><div><dt>Bluetooth</dt><dd>Also uses Personal Hotspot. Slower to set up, with no cable.</dd></div></dl>
+</section>
+
+<section class="safe" id="safe">
+  <h2>Nobody gets in unless you click Allow</h2>
+  <ul><li><b>One code, one phone</b>Each code works once and expires after ten minutes.</li><li><b>Encrypted commands</b>What you type and tap is encrypted. Copied or changed messages are refused.</li><li><b>Yours to switch off</b>Remove a phone, pause all control, or turn off the mouse, keyboard or power buttons.</li><li><b>Stays on your network</b>There is no account and no cloud. Use it on networks you trust, because the page itself loads without HTTPS.</li></ul>
+</section>
+
+<section class="get" id="download">
+  <img src="img/logo.png" width="112" height="112" alt="">
+  <h2>Put that old phone to work</h2>
+  <a class="btn light" href="download/PC-Control-Panel-Setup.exe" download>Download for Windows</a>
+  <p>Version 3.3, 0.4 MB, for Windows 10 and 11</p>
+  <details><summary>Windows shows a warning?</summary><p>The app isn't signed with a paid certificate, so Windows may say the publisher is unknown. You can read the <a href="https://github.com/Syahiran0/Windows-Control-Panel-">source code</a> first, or check that your download matches this SHA-256:</p><code>38226461d6ab9bb06126d1ac8818fb452eedef13a00baa7dd23e45cc9c6e61a1</code></details>
+</section>
+</main>
+<footer><span>PC Control Panel</span><a href="https://github.com/Syahiran0/Windows-Control-Panel-">Source on GitHub</a><span>Screens show sample data. iPhone is a trademark of Apple Inc. This app is not made by Apple.</span></footer>
+<script src="ribbon.js"></script>
+</body>
+</html>

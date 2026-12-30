@@ -49,6 +49,10 @@ Turn an old iPhone into a control panel for a Windows PC. The PC runs a small ap
 | :---: | :---: | :---: |
 | <img src="docs/images/phone-pc.png" width="230" alt="Volume and brightness sliders, status and power buttons"> | <img src="docs/images/phone-edit.png" width="230" alt="Deck in edit mode"> | <img src="docs/images/phone-add-shortcut.png" width="230" alt="Choosing keys and an icon for a shortcut"> |
 
+**Sideways:** turn the phone and the menu moves to the left, with a tall volume slider beside the deck.
+
+<img src="docs/images/phone-landscape.png" width="700" alt="Deck with the phone sideways: menu, volume slider and music keys on the left, buttons filling the rest">
+
 *Screenshots use sample data from a test build. On a real PC, app buttons show each app's own icon. Brightness and battery appear only when the PC has them.*
 
 ## Connect a phone
