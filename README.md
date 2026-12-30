@@ -2,6 +2,8 @@
 
 # Kommand
 
+**[Website and download](https://kommand-app.vercel.app)**
+
 Turn an old iPhone into a control panel for a Windows PC. The PC runs a small app; the phone opens the panel in Safari and can keep it on the Home Screen. It works over a USB cable, Bluetooth or Wi-Fi.
 
 ## What the phone can do
@@ -88,6 +90,7 @@ To make the installer as well, install [NSIS](https://nsis.sourceforge.io) and c
 | `src/phone.html` | The whole phone interface |
 | `assets/` | Logo, icons and the scripts that draw them |
 | `installer/` | Installer script |
+| `website/` | The website, https://kommand-app.vercel.app |
 | `docs/images/` | Screenshots for this README |
 
 ## Security

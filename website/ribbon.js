@@ -1,8 +1,8 @@
 // The curved strip: thin upright slices of each picture, placed around the inside of a cylinder.
 {
   const PICS = [ // file, width / height
-    ['phone-deck', 0.5817], ['t-pcfaders', 0.498], ['t-snip', 0.8], ['phone-pc', 0.5817], ['t-num', 0.8], ['t-pcdeck', 1.0044], ['t-undo', 0.8], ['phone-mouse', 0.5817],
-    ['t-faders', 1], ['phone-landscape', 2.164], ['t-lock', 0.8], ['phone-windows', 0.5817], ['t-play', 0.8], ['t-glow', 0.8]];
+    ['s-deck', 0.7818], ['s-laptop', 1.3636], ['s-pair', 1.0455], ['s-tablet', 1.2727], ['s-closeup', 0.8182],
+    ['s-desk', 1.3636], ['s-touchpad', 1.2909], ['s-windows', 0.7818], ['s-sideways', 1.2909], ['s-stack', 1.1818]];
   const stage = document.getElementById('ribbon'), ring = document.getElementById('ring');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const R = 1000, GAP = 0.9, SLICE = 4.5; // radius in px, gap and slice width in degrees
